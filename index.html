@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calc Package — Beam Deflection Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-deep: #0C2136;
+    --navy: #14304A;
+    --navy-mid: #1D4265;
+    --line-cyan: #8FC3E0;
+    --line-cyan-dim: #3E617A;
+    --paper: #ECE8DA;
+    --paper-dim: #DCD7C4;
+    --ink: #1B2530;
+    --ink-soft: #4B5563;
+    --amber: #E8A33D;
+    --amber-deep: #C97F1E;
+    --red: #C1443C;
+    --green: #4C8C6B;
+    --radius: 3px;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--navy-deep);
+    color: var(--paper);
+    font-family: var(--body);
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--line-cyan-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-cyan-dim) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+    background-color: var(--navy-deep);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(20,48,74,0.2) 0%, var(--navy-deep) 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  /* ---------- Cover strip ---------- */
+  .cover {
+    border: 1px solid var(--line-cyan-dim);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    background: rgba(29, 66, 101, 0.35);
+    backdrop-filter: blur(2px);
+  }
+
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--line-cyan);
+    text-transform: uppercase;
+    border-bottom: 1px dashed var(--line-cyan-dim);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(24px, 4vw, 32px);
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--line-cyan);
+    font-size: 14px;
+    margin: 0 0 16px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--line-cyan);
+    margin-bottom: 5px;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--navy-deep);
+    border: 1px solid var(--line-cyan-dim);
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 13.5px;
+    padding: 8px 9px;
+    border-radius: var(--radius);
+  }
+  textarea { font-family: var(--body); resize: vertical; min-height: 60px; line-height: 1.45; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 1px;
+  }
+  ::placeholder { color: #5b7186; }
+
+  /* ---------- Beam signature ---------- */
+  .beam-panel {
+    margin-top: 20px;
+    border: 1px solid var(--line-cyan-dim);
+    border-radius: var(--radius);
+    background: rgba(12, 33, 54, 0.55);
+    padding: 14px 18px 10px;
+  }
+  .beam-panel svg { width: 100%; height: auto; display: block; }
+  .beam-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--line-cyan);
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+  .beam-caption .pct { color: var(--amber); font-weight: 600; }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line-cyan-dim);
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    background: none;
+    border: 1px solid var(--line-cyan-dim);
+    border-bottom: none;
+    color: var(--line-cyan);
+    padding: 9px 14px;
+    cursor: pointer;
+    border-radius: var(--radius) var(--radius) 0 0;
+    transform: translateY(1px);
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+    font-weight: 600;
+  }
+  .tab-btn:hover:not([aria-selected="true"]) { color: var(--paper); }
+
+  .panel {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    padding: 22px 24px 26px;
+  }
+  .panel[hidden] { display: none; }
+
+  .panel h2 {
+    font-family: var(--display);
+    font-size: 19px;
+    margin: 0 0 4px;
+  }
+  .panel .lead {
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    margin: 0 0 18px;
+    max-width: 62ch;
+  }
+
+  .task {
+    border-top: 1px solid var(--paper-dim);
+    padding: 16px 0;
+  }
+  .task:first-of-type { border-top: none; }
+
+  .task-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .task-head .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--navy);
+    color: var(--line-cyan);
+    padding: 2px 7px;
+    border-radius: var(--radius);
+    letter-spacing: 0.04em;
+  }
+  .task-head h3 { font-size: 14.5px; margin: 0; font-weight: 600; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 5px 0;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .check-item input { width: auto; margin-top: 3px; accent-color: var(--amber-deep); cursor: pointer; }
+  .check-item span.done { text-decoration: line-through; color: #8a8272; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .result-grid .field label { color: var(--ink-soft); }
+  .result-grid input { background: #fff; color: var(--ink); border-color: var(--paper-dim); font-family: var(--mono); }
+
+  .notes-field { margin-top: 10px; }
+  .notes-field label { display:block; font-family: var(--mono); font-size: 10.5px; letter-spacing:0.05em; text-transform: uppercase; color: var(--ink-soft); margin-bottom:5px;}
+  .notes-field textarea { background:#fff; color: var(--ink); border-color: var(--paper-dim); }
+
+  /* deflection check card */
+  .check-card {
+    margin-top: 14px;
+    border: 1px solid var(--paper-dim);
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .check-card h4 { margin: 0 0 10px; font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+  .check-grid input, .check-grid select { font-family: var(--mono); }
+  .verdict {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 13px;
+    display: none;
+  }
+  .verdict.show { display: block; }
+  .verdict.pass { background: #EAF3ED; color: var(--green); border: 1px solid #b9dbc7; }
+  .verdict.fail { background: #FAEBEA; color: var(--red); border: 1px solid #eab8b4; }
+
+  table.rubric {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  table.rubric th, table.rubric td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--paper-dim);
+    vertical-align: top;
+  }
+  table.rubric th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+  table.rubric td.pts { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+
+  .deliv-list { list-style: none; margin: 0; padding: 0; }
+
+  footer.status {
+    max-width: 920px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--line-cyan-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+  footer.status .save-state { color: var(--line-cyan); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .beam-panel path, .beam-panel line { transition: none !important; }
+  }
+
+  @media (max-width: 560px) {
+    .panel { padding: 18px 16px 22px; }
+    .cover { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cover">
+    <div class="cover-top">
+      <span>Calc No. SA-DFL-01 &nbsp;·&nbsp; Serviceability Check</span>
+      <span id="loadStatus">loading…</span>
+    </div>
+    <h1>Beam Deflection Calculation Package</h1>
+    <p class="subtitle">Junior Structural Analysis — Project-Based Portfolio · Double Integration &amp; Macaulay's Method</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="groupName">Group / Engineer</label>
+        <input type="text" id="groupName" placeholder="e.g. Team Girder-3">
+      </div>
+      <div class="field">
+        <label for="scenario">Assigned loading scenario</label>
+        <select id="scenario">
+          <option value="">— select —</option>
+          <option>1. Single eccentric point load</option>
+          <option>2. Two unequal point loads</option>
+          <option>3. UDL + one point load</option>
+          <option>4. UDL + applied moment</option>
+          <option>5. Triangular load + point load</option>
+          <option>6. Composite (timber + steel) beam under UDL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="spanInput">Span, L (m)</label>
+        <input type="number" id="spanInput" step="any" placeholder="e.g. 6.0">
+      </div>
+    </div>
+  </div>
+
+  <div class="beam-panel">
+    <svg id="beamSvg" viewBox="0 0 800 140" preserveAspectRatio="none" role="img" aria-label="Beam deflection diagram that straightens as portfolio tasks are completed">
+      <line x1="40" y1="40" x2="40" y2="46" stroke="var(--line-cyan-dim)" stroke-width="1"/>
+      <g id="loadArrows"></g>
+      <path id="beamCurve" d="" fill="none" stroke="#8FC3E0" stroke-width="3" stroke-linecap="round" style="transition: d 0.6s ease"/>
+      <polygon points="30,110 50,110 40,96" fill="var(--line-cyan-dim)"/>
+      <circle cx="34" cy="112" r="3" fill="var(--line-cyan-dim)"/>
+      <circle cx="46" cy="112" r="3" fill="var(--line-cyan-dim)"/>
+      <polygon points="750,110 770,110 760,96" fill="var(--line-cyan-dim)"/>
+      <rect x="748" y="112" width="24" height="3" fill="var(--line-cyan-dim)"/>
+    </svg>
+    <div class="beam-caption">
+      <span>Portfolio load path — sag eases as the calc package is completed</span>
+      <span><span class="pct" id="pctLabel">0%</span> complete</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="week1" aria-selected="true">Week 1 — Hand Analysis</button>
+    <button class="tab-btn" role="tab" data-tab="week2" aria-selected="false">Week 2 — Verification</button>
+    <button class="tab-btn" role="tab" data-tab="week3" aria-selected="false">Week 3 — Deliverables</button>
+    <button class="tab-btn" role="tab" data-tab="rubric" aria-selected="false">Rubric</button>
+  </div>
+
+  <!-- WEEK 1 -->
+  <section class="panel" id="week1" data-panel>
+    <h2>Hand Analysis</h2>
+    <p class="lead">Derive the elastic curve for your assigned beam. Task A is a warm-up benchmark; Task B is the real client loading, solved with Macaulay's method.</p>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Task A</span><h3>Double integration benchmark</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w1a1"><span>Simplified single-load case set up (FBD + reactions)</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1a2"><span>EI·y″ = M(x) integrated twice; constants solved from boundary conditions</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1a3"><span>Benchmark slope and deflection equations reported</span></label>
+      <div class="result-grid">
+        <div class="field"><label for="w1a_iA">i_A (rad)</label><input type="text" id="w1a_iA" placeholder="e.g. Wl²/16EI"></div>
+        <div class="field"><label for="w1a_ymax">y_max (mm)</label><input type="text" id="w1a_ymax" placeholder="e.g. Wl³/48EI"></div>
+      </div>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Task B</span><h3>Macaulay's method — client loading</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w1b1"><span>Single continuous bending-moment expression written (bracketed terms)</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1b2"><span>Both constants of integration solved</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1b3"><span>i_A and i_B computed</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1b4"><span>Deflection at each load point computed</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w1b5"><span>Location and magnitude of maximum deflection found</span></label>
+      <div class="result-grid">
+        <div class="field"><label for="w1b_iA">i_A (rad)</label><input type="text" id="w1b_iA"></div>
+        <div class="field"><label for="w1b_iB">i_B (rad)</label><input type="text" id="w1b_iB"></div>
+        <div class="field"><label for="w1b_xmax">x at y_max (m)</label><input type="text" id="w1b_xmax"></div>
+        <div class="field"><label for="w1b_ymax">y_max (mm)</label><input type="text" id="w1b_ymax"></div>
+      </div>
+      <div class="notes-field">
+        <label for="w1b_moment">Bending moment expression, M(x)</label>
+        <textarea id="w1b_moment" placeholder="Write the single Macaulay expression, e.g. M(x) = RA·x − W1[x−a]¹ − …"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEK 2 -->
+  <section class="panel" id="week2" data-panel hidden>
+    <h2>Digital Verification &amp; Design Exploration</h2>
+    <p class="lead">Reproduce your hand solution numerically, explore sensitivity, then run the serviceability check.</p>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Task C</span><h3>Spreadsheet / MATLAB model</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w2c1"><span>Model computes M(x), y′(x), y(x) across x = 0 → L</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w2c2"><span>Deflected shape and slope diagrams plotted</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w2c3"><span>Model checked against hand-calculated values</span></label>
+      <div class="result-grid">
+        <div class="field"><label for="w2c_diff">Difference from hand calc (%)</label><input type="number" id="w2c_diff" step="any" placeholder="e.g. 0.4"></div>
+      </div>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Task D</span><h3>Sensitivity study</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w2d1"><span>One parameter varied at a time (span, load, I, or E)</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w2d2"><span>Effect on maximum deflection plotted</span></label>
+      <div class="notes-field">
+        <label for="w2d_conclusion">Which parameter should the client prioritize, and why?</label>
+        <textarea id="w2d_conclusion"></textarea>
+      </div>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Task E</span><h3>Code check — deflection limit</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w2e1"><span>Applicable limit identified (L/360 or L/240)</span></label>
+      <label class="check-item"><input type="checkbox" data-check="w2e2"><span>Section resized and re-checked if the original fails</span></label>
+
+      <div class="check-card">
+        <h4>Serviceability calculator</h4>
+        <div class="check-grid">
+          <div class="field"><label for="chk_L">Span, L (mm)</label><input type="number" id="chk_L" step="any" placeholder="e.g. 6000"></div>
+          <div class="field"><label for="chk_y">Computed y_max (mm)</label><input type="number" id="chk_y" step="any" placeholder="e.g. 14.2"></div>
+          <div class="field">
+            <label for="chk_limit">Limit basis</label>
+            <select id="chk_limit">
+              <option value="360">L / 360 (live load)</option>
+              <option value="240">L / 240 (total load)</option>
+            </select>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEK 3 -->
+  <section class="panel" id="week3" data-panel hidden>
+    <h2>Reporting &amp; Deliverables</h2>
+    <p class="lead">Assemble the calculation package into a submission-ready set and log peer review.</p>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Submit</span><h3>Deliverables checklist</h3></div>
+      <ul class="deliv-list">
+        <li class="check-item"><label><input type="checkbox" data-check="w3d1"><span>Hand calculation package (FBD, moment expression, integration, results)</span></label></li>
+        <li class="check-item"><label><input type="checkbox" data-check="w3d2"><span>Spreadsheet or MATLAB file with deflected-shape plot</span></label></li>
+        <li class="check-item"><label><input type="checkbox" data-check="w3d3"><span>Hand-vs-digital comparison table</span></label></li>
+        <li class="check-item"><label><input type="checkbox" data-check="w3d4"><span>Design memo (pass/fail + recommendation)</span></label></li>
+        <li class="check-item"><label><input type="checkbox" data-check="w3d5"><span>Presentation slides (5–8, if 3-week version)</span></label></li>
+      </ul>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Review</span><h3>Peer review notes</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w3p1"><span>Checked another group's hand calc against your own tool for a different scenario</span></label>
+      <div class="notes-field">
+        <label for="w3_peernotes">Discrepancies found and how they were resolved</label>
+        <textarea id="w3_peernotes"></textarea>
+      </div>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="tag">Final</span><h3>Submission</h3></div>
+      <label class="check-item"><input type="checkbox" data-check="w3final"><span>Package submitted and presented to "the client"</span></label>
+    </div>
+  </section>
+
+  <!-- RUBRIC -->
+  <section class="panel" id="rubric" data-panel hidden>
+    <h2>Grading Rubric</h2>
+    <p class="lead">Reference only — 100 points total.</p>
+    <table class="rubric">
+      <thead><tr><th>Component</th><th>Pts</th><th>Criteria</th></tr></thead>
+      <tbody>
+        <tr><td>Bending moment expression</td><td class="pts">15</td><td>Correct sign convention; single continuous Macaulay expression; bracketed terms handled as units</td></tr>
+        <tr><td>Integration &amp; boundary conditions</td><td class="pts">20</td><td>Constants correctly evaluated; equations dimensionally consistent</td></tr>
+        <tr><td>Numeric results</td><td class="pts">15</td><td>Slope, deflection, and location of maximum match expected values</td></tr>
+        <tr><td>Spreadsheet / MATLAB model</td><td class="pts">20</td><td>Reproduces hand results; deflected-shape plot; sensitivity study present</td></tr>
+        <tr><td>Code check &amp; recommendation</td><td class="pts">15</td><td>Correct limit applied; sound resizing logic if the beam fails</td></tr>
+        <tr><td>Report quality</td><td class="pts">15</td><td>Clear, professional, well-organized calc package and memo</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer class="status">
+  <span>Beam Deflection Portfolio · autosaves locally to your account</span>
+  <span class="save-state" id="saveState">—</span>
+</footer>
+
+<script>
+(function () {
+  const ALL_CHECK_IDS = [
+    'w1a1','w1a2','w1a3','w1b1','w1b2','w1b3','w1b4','w1b5',
+    'w2c1','w2c2','w2c3','w2d1','w2d2','w2e1','w2e2',
+    'w3d1','w3d2','w3d3','w3d4','w3d5','w3p1','w3final'
+  ];
+  const TEXT_FIELD_IDS = [
+    'groupName','scenario','spanInput',
+    'w1a_iA','w1a_ymax','w1b_iA','w1b_iB','w1b_xmax','w1b_ymax','w1b_moment',
+    'w2c_diff','w2d_conclusion','chk_L','chk_y','chk_limit',
+    'w3_peernotes'
+  ];
+  const STORAGE_KEY = 'beam-deflection-portfolio-v1';
+
+  let state = {};
+  let saveTimer = null;
+
+  function defaultState() {
+    const s = { checks: {}, fields: {} };
+    ALL_CHECK_IDS.forEach(id => s.checks[id] = false);
+    TEXT_FIELD_IDS.forEach(id => s.fields[id] = '');
+    s.fields['chk_limit'] = '360';
+    return s;
+  }
+
+  function applyStateToDom() {
+    ALL_CHECK_IDS.forEach(id => {
+      const el = document.querySelector(`[data-check="${id}"]`);
+      if (el) {
+        el.checked = !!state.checks[id];
+        toggleDoneLabel(el);
+      }
+    });
+    TEXT_FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && state.fields[id] !== undefined) el.value = state.fields[id];
+    });
+    updateProgress();
+    runCheck();
+  }
+
+  function toggleDoneLabel(checkboxEl) {
+    const span = checkboxEl.parentElement.querySelector('span');
+    if (!span) return;
+    span.classList.toggle('done', checkboxEl.checked);
+  }
+
+  function updateProgress() {
+    const total = ALL_CHECK_IDS.length;
+    const done = ALL_CHECK_IDS.filter(id => state.checks[id]).length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('pctLabel').textContent = pct + '%';
+    drawBeam(pct);
+  }
+
+  function drawBeam(pct) {
+    // sag is large at 0% completion, flattens toward a slight camber at 100%
+    const maxSag = 46;
+    const minSag = -4; // slight upward camber when fully complete
+    const sag = maxSag - ((maxSag - minSag) * (pct / 100));
+    const x0 = 40, x1 = 760, y0 = 50, midY = 50 + sag;
+    const path = `M ${x0} ${y0} Q 400 ${midY} ${x1} ${y0}`;
+    const curve = document.getElementById('beamCurve');
+    curve.setAttribute('d', path);
+
+    const strokeColor = pct >= 100 ? 'var(--amber)' : '#8FC3E0';
+    curve.setAttribute('stroke', pct >= 100 ? '#E8A33D' : '#8FC3E0');
+
+    const arrowsGroup = document.getElementById('loadArrows');
+    arrowsGroup.innerHTML = '';
+    const arrowOpacity = Math.max(0, (100 - pct) / 100);
+    if (arrowOpacity > 0.03) {
+      const positions = [260, 400, 540];
+      positions.forEach(x => {
+        const topY = 8;
+        const bottomY = midY - 14;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x); line.setAttribute('y1', topY);
+        line.setAttribute('x2', x); line.setAttribute('y2', Math.max(topY + 6, bottomY));
+        line.setAttribute('stroke', '#E8A33D');
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('opacity', arrowOpacity.toFixed(2));
+        line.style.transition = 'opacity 0.6s ease, y2 0.6s ease';
+        arrowsGroup.appendChild(line);
+        const tri = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        const ty = Math.max(topY + 6, bottomY);
+        tri.setAttribute('points', `${x-5},${ty-8} ${x+5},${ty-8} ${x},${ty}`);
+        tri.setAttribute('fill', '#E8A33D');
+        tri.setAttribute('opacity', arrowOpacity.toFixed(2));
+        tri.style.transition = 'opacity 0.6s ease';
+        arrowsGroup.appendChild(tri);
+      });
+    }
+  }
+
+  function runCheck() {
+    const L = parseFloat(state.fields['chk_L']);
+    const y = parseFloat(state.fields['chk_y']);
+    const basis = state.fields['chk_limit'] || '360';
+    const verdict = document.getElementById('verdict');
+    if (!isFinite(L) || !isFinite(y) || L <= 0) {
+      verdict.className = 'verdict';
+      verdict.textContent = '';
+      return;
+    }
+    const limit = L / parseFloat(basis);
+    const pass = y <= limit;
+    verdict.className = 'verdict show ' + (pass ? 'pass' : 'fail');
+    verdict.textContent = pass
+      ? `PASS — y_max ${y} mm ≤ limit ${limit.toFixed(2)} mm (L/${basis})`
+      : `FAIL — y_max ${y} mm exceeds limit ${limit.toFixed(2)} mm (L/${basis}). Resize the section and re-check.`;
+  }
+
+  function scheduleSave() {
+    const el = document.getElementById('saveState');
+    el.textContent = 'saving…';
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        const result = await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+        el.textContent = result ? 'saved' : 'save failed';
+      } catch (err) {
+        console.error('Storage error:', err);
+        el.textContent = 'save failed (offline?)';
+      }
+    }, 500);
+  }
+
+  function bindEvents() {
+    ALL_CHECK_IDS.forEach(id => {
+      const el = document.querySelector(`[data-check="${id}"]`);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        state.checks[id] = el.checked;
+        toggleDoneLabel(el);
+        updateProgress();
+        scheduleSave();
+      });
+    });
+    TEXT_FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const evt = (el.tagName === 'SELECT') ? 'change' : 'input';
+      el.addEventListener(evt, () => {
+        state.fields[id] = el.value;
+        if (id === 'chk_L' || id === 'chk_y' || id === 'chk_limit') runCheck();
+        scheduleSave();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('[data-panel]').forEach(p => p.hidden = true);
+        document.getElementById(btn.dataset.tab).hidden = false;
+      });
+    });
+  }
+
+  async function init() {
+    bindEvents();
+    const loadStatus = document.getElementById('loadStatus');
+    try {
+      const result = await window.storage.get(STORAGE_KEY, false);
+      state = result && result.value ? JSON.parse(result.value) : defaultState();
+      // backfill any keys added since a user's last save
+      const def = defaultState();
+      state.checks = Object.assign(def.checks, state.checks || {});
+      state.fields = Object.assign(def.fields, state.fields || {});
+      loadStatus.textContent = result ? 'restored' : 'new package';
+    } catch (err) {
+      state = defaultState();
+      loadStatus.textContent = 'new package';
+    }
+    applyStateToDom();
+    setTimeout(() => { loadStatus.textContent = ''; }, 2500);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
